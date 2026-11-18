@@ -1468,7 +1468,9 @@ export function DocumentoDoCliente({
                 <div key={i} className={`pag${i === 0 ? " first" : ""}`}>
                   <div className="pn">{i + 1}ª parcela</div>
                   <div className="pv">{moeda(p.valor)}</div>
-                  <div className="pq">{p.percentual}% do total</div>
+                  {/* Em pt-BR: com três parcelas o percentual é 33,33, e o
+                      número cru saía "33.33%", com ponto. */}
+                  <div className="pq">{numero(p.percentual)}% do total</div>
                   <div className="pw">{p.quando}</div>
                 </div>
               ))}
