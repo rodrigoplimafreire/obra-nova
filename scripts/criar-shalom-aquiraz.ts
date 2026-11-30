@@ -82,7 +82,24 @@ const NORMA_REFORMA =
 
 /* ------------------------------------------------------------- capela */
 
-const C1 = "1 · Vaso sanitário com caixa acoplada";
+/*
+ * Material e mão de obra em tudo, a pedido do Reginato em 03/11/2026: na
+ * primeira versão só o forro e as pinturas traziam material.
+ *
+ * O material do tratamento de umidade usa os preços que ele passou — cimento
+ * a R$ 50,00 o saco e Rebotec a R$ 600,00 o balde de 25 kg. Para os 23,05 m de
+ * corte (9,48 na capela e 13,57 no quarto), um rasgo de 10 cm de altura em
+ * parede de cerca de 15 cm pede uns 0,35 m³ de argamassa: 4 sacos de cimento,
+ * 0,4 m³ de areia e um balde de Rebotec. Dá R$ 836,00, ou R$ 36,00 por metro,
+ * somados aos R$ 85,00 de mão de obra.
+ *
+ * O banheiro sai completo: vaso com caixa acoplada incluído, e entra o
+ * remanejamento da pia, com tubulação nova de água e esgoto.
+ */
+const MATERIAL_CORTE = 36;
+const CORTE = 85 + MATERIAL_CORTE;
+
+const C1 = "1 · Banheiro: vaso sanitário e pia";
 const C2 = "2 · Capela: tratamento de infiltração";
 const C3 = "3 · Quarto ao lado da capela: tratamento de infiltração";
 const C4 = "4 · Forro de gesso drywall";
@@ -91,7 +108,7 @@ const CAPELA: Proposta = {
   token: "shalom-aquiraz-capela",
   cabecalho: {
     cliente_nome: CLIENTE,
-    objeto: "Capela: tratamento de infiltração, vaso sanitário e forro de drywall",
+    objeto: "Capela: tratamento de infiltração, banheiro e forro de drywall",
     senha: "Shalom2026",
     validade_dias: 20,
     valor_fechado: null,
@@ -101,53 +118,63 @@ const CAPELA: Proposta = {
     pagamento: PAGAMENTO,
     marca: "rd",
     apresentacao:
-      "Tratamento da umidade ascendente nas paredes da capela e do quarto ao lado, com corte no rodapé a cada 2,00 m, massa corrida e pintura; troca do vaso sanitário por um modelo com caixa acoplada, com adequação dos pontos de água e esgoto; e forro novo de gesso drywall, pintado em branco neve. Forro e pinturas saem com material incluído; os demais serviços são de mão de obra.",
+      "Tratamento da umidade ascendente nas paredes da capela e do quarto ao lado, com corte no rodapé a cada 2,00 m, massa corrida e pintura; banheiro com vaso sanitário novo de caixa acoplada e remanejamento da pia, com as tubulações de água e esgoto; e forro novo de gesso drywall, pintado em branco neve. Material e mão de obra inclusos em todos os serviços.",
     intro_custos:
-      "Os serviços estão item a item, na ordem de execução, com quantidade e preço de cada um. O forro e as pinturas trazem material incluído; nos demais, o material fica por conta da contratante.",
+      "Os serviços estão item a item, na ordem de execução, com quantidade e preço de cada um. Todos os valores incluem material e mão de obra.",
     nota_custos:
-      "Forro de drywall e pinturas com material e mão de obra; demais serviços somente mão de obra. Os preços seguem o que a RD praticou em obras comparáveis. A massa corrida da capela entra numa faixa de 1,00 m de altura sobre os 9,48 m tratados, área assumida e marcada na própria linha, que a medição em obra confirma. Prazo e divisão das parcelas serão definidos com a Shalom.",
+      "Material e mão de obra inclusos em todos os serviços. O tratamento de umidade usa cimento, areia e Rebotec, e o banheiro sai completo, com o vaso sanitário de caixa acoplada, tubos, conexões e acessórios. A massa corrida da capela entra numa faixa de 1,00 m de altura sobre os 9,48 m tratados, área assumida e marcada na própria linha, que a medição em obra confirma. Prazo e divisão das parcelas serão definidos com a Shalom.",
   },
   itens: [
     {
       grupo: C1,
       descricao:
-        "Retirada do vaso sanitário simples existente e instalação do novo vaso com caixa acoplada",
+        "Retirada do vaso sanitário simples e instalação de vaso sanitário novo com caixa acoplada, com assento, engate flexível e vedação — vaso incluído",
       quantidade: 1,
       unidade: "un",
-      valor: 440,
+      valor: 1140,
     },
     {
       grupo: C1,
       descricao:
-        "Adequação do ponto de água para a caixa acoplada, com abertura e recomposição do trecho de parede",
+        "Adequação do ponto de água para a caixa acoplada, com tubos e conexões, abertura e recomposição do trecho de parede",
       quantidade: 1,
       unidade: "un",
-      valor: 300,
+      valor: 380,
     },
     {
       grupo: C1,
       descricao:
-        "Adequação do ponto de esgoto para o novo vaso, com abertura e recomposição do trecho de piso",
+        "Adequação do ponto de esgoto para o novo vaso, com tubos e conexões, abertura e recomposição do trecho de piso",
       quantidade: 1,
       unidade: "un",
-      valor: 350,
+      valor: 500,
+    },
+    {
+      grupo: C1,
+      descricao:
+        "Remanejamento de uma pia: desmontagem, tubulação nova de água e de esgoto até o novo ponto, recomposição da parede e reinstalação da pia, com sifão e engate",
+      quantidade: 1,
+      unidade: "un",
+      valor: 880,
+      observacao: "Considera o novo ponto a até 2,00 m do atual.",
     },
 
     {
       grupo: C2,
-      descricao: "Retirada do rodapé, com reaproveitamento para reinstalação após o tratamento",
+      descricao: "Retirada do rodapé e reinstalação após o tratamento, com argamassa colante e rejunte",
       quantidade: 9.48,
       unidade: "m linear",
-      valor: 20,
+      valor: 24,
       observacao: "Os mesmos rodapés voltam ao lugar: não há compra de peça nova.",
     },
     {
       grupo: C2,
       descricao:
-        "Tratamento de umidade ascendente: rasgo de 10 cm de altura no rodapé, intercalado a cada 2,00 m, preenchido com cimento, areia e rebotec",
+        "Tratamento de umidade ascendente: rasgo de 10 cm de altura no rodapé, intercalado a cada 2,00 m, preenchido com cimento, areia e Rebotec",
       quantidade: 9.48,
       unidade: "m linear",
-      valor: 85,
+      valor: CORTE,
+      observacao: "Material incluído: cimento, areia e Rebotec.",
     },
     {
       grupo: C2,
@@ -155,13 +182,13 @@ const CAPELA: Proposta = {
         "Correção com massa corrida nas paredes que receberam o tratamento de infiltração",
       quantidade: 9.48,
       unidade: "m²",
-      valor: 28,
+      valor: 33,
       observacao:
         "Área assumida: faixa de 1,00 m de altura sobre os 9,48 m tratados. A medida real confirma a linha.",
     },
     {
       grupo: C2,
-      descricao: "Pintura das paredes da capela, com material incluído",
+      descricao: "Pintura das paredes da capela",
       quantidade: 47,
       unidade: "m²",
       valor: 31,
@@ -169,32 +196,32 @@ const CAPELA: Proposta = {
 
     {
       grupo: C3,
-      descricao: "Retirada do rodapé cerâmico e reinstalação após o tratamento",
+      descricao: "Retirada do rodapé cerâmico e reinstalação após o tratamento, com argamassa colante e rejunte",
       quantidade: 13.57,
       unidade: "m linear",
-      valor: 20,
+      valor: 24,
     },
     {
       grupo: C3,
       descricao:
-        "Tratamento de umidade ascendente: rasgo de 10 cm de altura no rodapé, intercalado a cada 2,00 m e atravessando a parede de um lado ao outro, preenchido com cimento, areia e rebotec",
+        "Tratamento de umidade ascendente: rasgo de 10 cm de altura no rodapé, intercalado a cada 2,00 m e atravessando a parede de um lado ao outro, preenchido com cimento, areia e Rebotec",
       quantidade: 13.57,
       unidade: "m linear",
-      valor: 85,
+      valor: CORTE,
+      observacao: "Material incluído: cimento, areia e Rebotec.",
     },
 
     {
       grupo: C4,
       descricao:
-        "Instalação de forro em gesso drywall, com estrutura, chapas e tratamento de juntas — material e mão de obra",
+        "Instalação de forro em gesso drywall, com estrutura, chapas e tratamento de juntas",
       quantidade: 54.34,
       unidade: "m²",
       valor: 120,
     },
     {
       grupo: C4,
-      descricao:
-        "Pintura do forro na cor branco neve, com selador e duas demãos — material e mão de obra",
+      descricao: "Pintura do forro na cor branco neve, com selador e duas demãos",
       quantidade: 54.34,
       unidade: "m²",
       valor: 46,
@@ -206,25 +233,25 @@ const CAPELA: Proposta = {
       tipo: "projeto",
       titulo: "Paredes · Barreira contra a umidade que sobe do chão",
       texto:
-        "Na capela e no quarto ao lado a umidade sobe pela base das paredes. O tratamento abre um rasgo de 10 cm no rodapé, em trechos intercalados a cada 2,00 m — no quarto, atravessando a parede de um lado ao outro —, e o preenche com cimento, areia e rebotec. O rodapé é retirado antes e recolocado depois.",
+        "Na capela e no quarto ao lado a umidade sobe pela base das paredes. O tratamento abre um rasgo de 10 cm no rodapé, em trechos intercalados a cada 2,00 m — no quarto, atravessando a parede de um lado ao outro —, e o preenche com cimento, areia e Rebotec. O rodapé é retirado antes e recolocado depois.",
     },
     {
       tipo: "projeto",
       titulo: "Capela · Massa e pintura",
       texto:
-        "As paredes tratadas recebem massa corrida, e os 47,00 m² de parede da capela são pintados, com material incluído.",
+        "As paredes tratadas recebem massa corrida, e os 47,00 m² de parede da capela são pintados.",
     },
     {
       tipo: "projeto",
-      titulo: "Banheiro · Vaso com caixa acoplada",
+      titulo: "Banheiro · Vaso novo e pia remanejada",
       texto:
-        "O vaso simples dá lugar a um modelo com caixa acoplada. A troca pede um ponto de água novo, mais baixo, e o ajuste da saída de esgoto no piso — por isso os dois pontos estão discriminados.",
+        "O vaso simples dá lugar a um vaso novo com caixa acoplada, que pede um ponto de água mais baixo e o ajuste da saída de esgoto no piso. A pia muda de lugar, com tubulação nova de água e de esgoto até o novo ponto. Tudo com material incluído.",
     },
     {
       tipo: "projeto",
       titulo: "Forro · Gesso drywall em branco neve",
       texto:
-        "54,34 m² de forro novo em gesso drywall, com estrutura, chapas e tratamento de juntas, pintado com selador e duas demãos na cor branco neve. Material e mão de obra inclusos.",
+        "54,34 m² de forro novo em gesso drywall, com estrutura, chapas e tratamento de juntas, pintado com selador e duas demãos na cor branco neve.",
     },
     {
       tipo: "observacao",
@@ -234,15 +261,14 @@ const CAPELA: Proposta = {
     },
     {
       tipo: "observacao",
-      titulo: "Material por conta da contratante",
+      titulo: "Material e mão de obra inclusos",
       texto:
-        "Forro e pinturas já incluem o material. Nos demais serviços — vaso, tubos e conexões, cimento, areia, rebotec e massa corrida — o material fica por conta da Shalom, conforme a especificação acordada com a RD.",
+        "Todos os valores incluem o material: vaso sanitário com caixa acoplada, tubos e conexões, cimento, areia, Rebotec, argamassa colante, rejunte, massa corrida, tintas e o forro de drywall completo.",
     },
     {
       tipo: "etapa",
       titulo: "Aprovação e programação",
-      texto:
-        "Você aprova a proposta e combinamos a data de início, as condições de pagamento e a compra dos materiais.",
+      texto: "Você aprova a proposta e combinamos a data de início e as condições de pagamento.",
     },
     {
       tipo: "etapa",
@@ -252,9 +278,9 @@ const CAPELA: Proposta = {
     },
     {
       tipo: "etapa",
-      titulo: "Vaso sanitário e forro",
+      titulo: "Banheiro e forro",
       texto:
-        "Adequação dos pontos de água e esgoto, instalação do vaso com caixa acoplada e montagem do forro de drywall.",
+        "Pontos de água e esgoto, vaso sanitário novo, remanejamento da pia e montagem do forro de drywall.",
     },
     {
       tipo: "etapa",
@@ -265,7 +291,7 @@ const CAPELA: Proposta = {
   normas: [
     NORMA_REFORMA,
     "ABNT NBR 9575 / NBR 9574 — Impermeabilização: barreira contra umidade ascendente executada em trechos intercalados, sobre substrato limpo e com cura adequada antes do acabamento.",
-    "ABNT NBR 5626 / NBR 8160 — Instalações hidrossanitárias: ponto de água para a caixa acoplada e ajuste da saída de esgoto, com teste de estanqueidade antes do fechamento.",
+    "ABNT NBR 5626 / NBR 8160 — Instalações hidrossanitárias: pontos de água e esgoto do vaso e da pia, com teste de estanqueidade antes do fechamento.",
     "ABNT NBR 15758 — Sistemas construtivos em chapas de gesso para drywall: estrutura, fixação das chapas e tratamento de juntas do forro.",
   ],
 };
