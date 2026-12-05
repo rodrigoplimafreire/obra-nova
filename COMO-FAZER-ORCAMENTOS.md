@@ -17,8 +17,13 @@ publicado, conferido no navegador e entregue ao Rodrigo com o resumo.
   mudar o banco não muda nada no ar até **republicar**.
 - **`C:\ProjetosDev\rd-propostas`** — o domínio `orcamentos.rd.eng.br`. Só
   guarda o `vercel.json` com os rewrites `/<token>` →
-  `https://obra-nova-two.vercel.app/p/<token>`. Repositório git **local, sem
-  remoto**, branch `master`. Publica pela Vercel CLI.
+  `https://obra-nova-two.vercel.app/p/<token>`. Repositório privado no GitHub
+  (`rodrigoplimafreire/rd-propostas`), branch `master`. Publica pela Vercel
+  CLI: o push não faz deploy.
+- **O trabalho roda em dois computadores.** Antes de começar, `git pull` nos
+  dois repositórios; ao terminar, commit e push nos dois. Orçamentos, links e
+  senhas moram no banco e na Vercel e são os mesmos dos dois lados; scripts e
+  `vercel.json`, só pelo git.
 - **Os dois caminhos acima têm de ser exatamente esses.** Os scripts e a
   memória do Claude dependem deles.
 
@@ -51,6 +56,7 @@ publicado, conferido no navegador e entregue ao Rodrigo com o resumo.
    `rd-propostas`:
    ```
    git add -A && git commit -m "Rewrite do orçamento de <cliente>"
+   git push
    npx vercel --prod --yes --scope rodrigoplimafreires-projects
    ```
 6. **Conferir no navegador** com a senha: card de resumo, subtotais, total,
