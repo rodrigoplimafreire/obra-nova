@@ -2,7 +2,9 @@
  * Sr. Gleison e Sra. Juliana: contrapiso, reboco da fachada, pilar, boneca
  * da porta e platibanda.
  *
- * **Material e mão de obra, menos brita e tijolo**, que ficam com o cliente.
+ * **Só mão de obra**, a pedido do Reginato em 02/12/2026 (antes era
+ * material e mão de obra, menos brita e tijolo). Os 20% de andaime e
+ * betoneira continuam, calculados sobre a mão de obra.
  * A RD informa as quantidades: cerca de 1 m³ de brita para o contrapiso e o
  * pilar, e uns 35 tijolos para a boneca e a platibanda.
  *
@@ -70,16 +72,16 @@ const ITENS_SERVICO: Item[] = [
       "Piso de concreto armado com malha POP 15 × 15, sarrafeado e nivelado, com retirada parcial de terra e regularização do solo, deixando o nível 5 cm abaixo do piso acabado (4,00 × 4,10 m)",
     quantidade: PISO,
     unidade: "m²",
-    valor: 131,
-    observacao: "Material incluído, exceto a brita: cimento, areia e malha POP.",
+    valor: 50,
+    observacao: "Somente mão de obra.",
   },
   {
     grupo: G2,
     descricao: "Chapisco e reboco da parede da fachada (4,10 × 4,00 m)",
     quantidade: FACHADA,
     unidade: "m²",
-    valor: 62.5,
-    observacao: "Material incluído: cimento, areia e aditivo.",
+    valor: 49.5,
+    observacao: "Somente mão de obra.",
   },
   {
     grupo: G3,
@@ -87,8 +89,8 @@ const ITENS_SERVICO: Item[] = [
       "Complemento de pilar: de 1,86 m para 3,00 m de altura, com ancoragem da armadura no trecho existente, fôrma e concretagem",
     quantidade: 1,
     unidade: "pilar",
-    valor: 500,
-    observacao: "Material incluído, exceto a brita: aço, cimento, areia e fôrma.",
+    valor: 300,
+    observacao: "Somente mão de obra.",
   },
   {
     grupo: G3,
@@ -96,16 +98,16 @@ const ITENS_SERVICO: Item[] = [
       "Boneca da porta de 10 × 210 cm, fixada no pilar existente com vergalhão chumbado, e rebocada",
     quantidade: 1,
     unidade: "un",
-    valor: 280,
-    observacao: "Material incluído, exceto o tijolo: vergalhão, cimento e areia.",
+    valor: 180,
+    observacao: "Somente mão de obra.",
   },
   {
     grupo: G3,
     descricao: "Platibanda da fachada em alvenaria, no trecho que recebe o reboco",
     quantidade: 1,
     unidade: "m²",
-    valor: 150,
-    observacao: "Material incluído, exceto o tijolo.",
+    valor: 100,
+    observacao: "Somente mão de obra.",
   },
   {
     grupo: G4,
@@ -128,9 +130,9 @@ const EQUIPAMENTOS = r2(SERVICOS * PERCENTUAL_EQUIPAMENTOS);
 const ITENS: Item[] = [
   ...ITENS_SERVICO,
   {
-    grupo: "5 · Equipamentos e insumos",
+    grupo: "5 · Equipamentos",
     descricao:
-      "Andaime, betoneira, ferramentas e insumos auxiliares da obra, por conta da RD",
+      "Andaime, betoneira e ferramentas da obra, por conta da RD",
     quantidade: 1,
     unidade: "vb",
     valor: EQUIPAMENTOS,
@@ -154,10 +156,10 @@ const CABECALHO = {
   pagamento: `70% no início (${moeda(r2(TOTAL * 0.7))}) e o saldo de ${moeda(r2(TOTAL - r2(TOTAL * 0.7)))} na entrega`,
   marca: "rd",
   apresentacao:
-    "Contrapiso de concreto com malha POP numa área de 4,00 × 4,10 m, chapisco e reboco da fachada, complemento de um pilar até 3,00 m, boneca da porta e um trecho de platibanda. Material e mão de obra inclusos, exceto brita e tijolo, fornecidos pela contratante.",
+    "Contrapiso de concreto com malha POP numa área de 4,00 × 4,10 m, chapisco e reboco da fachada, complemento de um pilar até 3,00 m, boneca da porta e um trecho de platibanda. Somente mão de obra: o material é fornecido pela contratante.",
   intro_custos:
-    "Os serviços estão item a item, na ordem de execução, com quantidade e preço de cada um. Os valores incluem material e mão de obra, exceto brita e tijolo.",
-  nota_custos: `Material e mão de obra inclusos, exceto brita e tijolo, fornecidos pela contratante: cerca de 1 m³ de brita e 35 tijolos, quantidades que a RD confirma antes do início. Andaime, betoneira, ferramentas e insumos auxiliares ficam por conta da RD. Total de ${moeda(TOTAL)}.`,
+    "Os serviços estão item a item, na ordem de execução, com quantidade e preço de cada um. Os valores são de mão de obra.",
+  nota_custos: `Somente mão de obra. Todo o material — cimento, areia, brita, aço, malha POP, tijolo, vergalhão e fôrma — é fornecido pela contratante, e a RD passa a lista com as quantidades antes do início. Andaime, betoneira e ferramentas ficam por conta da RD. Total de ${moeda(TOTAL)}.`,
 };
 
 type Secao = { tipo: "projeto" | "observacao" | "etapa"; titulo: string; texto: string };
@@ -183,14 +185,14 @@ const SECOES: Secao[] = [
   },
   {
     tipo: "observacao",
-    titulo: "Brita e tijolo por conta da contratante",
+    titulo: "Material por conta da contratante",
     texto:
-      "Cimento, areia, aço, malha POP, aditivo e fôrma estão no valor. A brita e o tijolo são comprados pela contratante: cerca de 1 m³ de brita e 35 tijolos, que a RD confirma antes do início.",
+      "O valor é só de mão de obra. Cimento, areia, brita, aço, malha POP, tijolo, vergalhão e fôrma são comprados pela contratante, com a lista de quantidades que a RD passa antes do início.",
   },
   {
     tipo: "etapa",
     titulo: "Aprovação e compra",
-    texto: "Você aprova a proposta e recebe a quantidade de brita e tijolo a comprar.",
+    texto: "Você aprova a proposta e recebe a lista do material a comprar.",
   },
   {
     tipo: "etapa",
