@@ -387,6 +387,8 @@ type TabelasDeOrcamento = {
       midias_texto: string | null;
       material_percentual: number | null;
       nota_fiscal_percentual: number | null;
+      /** Cada módulo da seção 2 pago com entrada no início dele e saldo no fim. */
+      pagamento_por_modulo: boolean;
       total_a_definir: boolean;
       valor_fechado: number | null;
       /** Eixo comercial, separado do `status` (preparo do documento). */
@@ -432,6 +434,7 @@ type TabelasDeOrcamento = {
       midias_texto?: string | null;
       material_percentual?: number | null;
       nota_fiscal_percentual?: number | null;
+      pagamento_por_modulo?: boolean;
       total_a_definir?: boolean;
       valor_fechado?: number | null;
       situacao?: OrcSituacao;
@@ -465,6 +468,7 @@ type TabelasDeOrcamento = {
       midias_texto?: string | null;
       material_percentual?: number | null;
       nota_fiscal_percentual?: number | null;
+      pagamento_por_modulo?: boolean;
       total_a_definir?: boolean;
       valor_fechado?: number | null;
       situacao?: OrcSituacao;

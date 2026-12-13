@@ -49,7 +49,69 @@ function porNome(n: number) {
   return NOMES[n] ?? String(n);
 }
 
-type Parcela = { valor: number; percentual: number; quando: React.ReactNode };
+type Parcela = {
+  valor: number;
+  percentual: number;
+  quando: React.ReactNode;
+  /** Pagamento por etapa: o módulo a que a parcela pertence ("Bloco A"). */
+  etapa?: string;
+};
+
+/**
+ * Pagamento por etapa: cada módulo da seção 2 em duas parcelas, a entrada no
+ * início dele e o saldo ao terminar — "o bloco A, 70%, e o resto quando
+ * terminar; aí parte pro bloco B".
+ *
+ * Nulo quando não dá para montar com segurança: algum módulo sem valor, ou
+ * módulos que não somam o total (com um real de folga para arredondamento).
+ * Nesse caso o documento volta à entrada e saldo sobre o total.
+ *
+ * O saldo da última etapa é o resto da subtração, pela mesma razão de
+ * `montarParcelas`: a soma tem de bater no centavo com o total geral.
+ */
+function montarParcelasPorEtapa(
+  total: number,
+  entradaPercentual: number,
+  modulos: Array<{ nome: string; valor: number | null }>,
+): Parcela[] | null {
+  if (modulos.length < 2 || modulos.some((m) => m.valor === null)) return null;
+  const soma = modulos.reduce((s, m) => s + (m.valor ?? 0), 0);
+  if (Math.abs(soma - total) > 1) return null;
+
+  const parcelas: Parcela[] = [];
+  let pago = 0;
+  modulos.forEach((m, i) => {
+    const ultima = i === modulos.length - 1;
+    const valor = ultima ? Math.round((total - pago) * 100) / 100 : (m.valor ?? 0);
+    const entrada = Math.round(valor * entradaPercentual) / 100;
+    const saldo = Math.round((valor - entrada) * 100) / 100;
+    pago += entrada + saldo;
+    parcelas.push(
+      {
+        valor: entrada,
+        percentual: entradaPercentual,
+        etapa: m.nome,
+        quando: (
+          <>
+            No <b>início do {m.nome}</b>
+            {i === 0 ? ", na aprovação e mobilização da equipe." : ", logo depois da entrega do anterior."}
+          </>
+        ),
+      },
+      {
+        valor: saldo,
+        percentual: 100 - entradaPercentual,
+        etapa: m.nome,
+        quando: (
+          <>
+            Na <b>conclusão do {m.nome}</b>, com a vistoria{ultima ? " final" : ""} com você.
+          </>
+        ),
+      },
+    );
+  });
+  return parcelas;
+}
 
 /**
  * As parcelas do pagamento, em dinheiro.
@@ -413,11 +475,26 @@ export function DocumentoDoCliente({
   // total, e o cliente conferiria na calculadora.
   // Com material em tabela própria, as parcelas pagam mão de obra e material,
   // como o aceite; antes pegavam só a mão de obra.
-  const parcelas = montarParcelas(
-    separaMaterial && !materialPendente ? totalComMaterial : totalDeReferencia,
-    documento.entradaPercentual,
-    documento.parcelas,
-  );
+  const totalDasParcelas =
+    separaMaterial && !materialPendente ? totalComMaterial : totalDeReferencia;
+  const parcelasPorEtapa =
+    documento.pagamentoPorModulo && documento.entradaPercentual !== null
+      ? montarParcelasPorEtapa(
+          totalDasParcelas,
+          documento.entradaPercentual,
+          modulos,
+        )
+      : null;
+  const parcelas =
+    parcelasPorEtapa ??
+    montarParcelas(
+      totalDasParcelas,
+      documento.entradaPercentual,
+      documento.parcelas,
+    );
+  const etapasDoPagamento = parcelasPorEtapa
+    ? [...new Set(parcelasPorEtapa.map((p) => p.etapa!))]
+    : [];
 
   // Sem conta cadastrada não há como pagar, e uma seção "Forma de pagamento"
   // sem para onde mandar o dinheiro é pior que seção nenhuma.
@@ -1490,24 +1567,41 @@ export function DocumentoDoCliente({
               pagamento
             </p>
             <h2>
-              {parcelas.length === 2
-                ? `${documento.entradaPercentual}% no início, ${100 - documento.entradaPercentual}% no final`
-                : `${parcelas.length} parcelas iguais`}
+              {parcelasPorEtapa
+                ? `${documento.entradaPercentual}% no início e ${100 - documento.entradaPercentual}% no fim de cada etapa`
+                : parcelas.length === 2
+                  ? `${documento.entradaPercentual}% no início, ${100 - documento.entradaPercentual}% no final`
+                  : `${parcelas.length} parcelas iguais`}
             </h2>
             <p className="intro">
-              O valor é dividido em {porNome(parcelas.length)} parcelas, pagas
-              via PIX
-              {documento.pagamento ? ` — ${documento.pagamento}` : ""}.
+              {parcelasPorEtapa ? (
+                <>
+                  O valor é dividido pelas etapas do resumo por módulo (
+                  {etapasDoPagamento.join(", ").replace(/, ([^,]*)$/, " e $1")}
+                  ), executadas uma de cada vez, nesta ordem. Cada etapa é
+                  paga em duas parcelas, via PIX.
+                </>
+              ) : (
+                <>
+                  O valor é dividido em {porNome(parcelas.length)} parcelas,
+                  pagas via PIX
+                  {documento.pagamento ? ` — ${documento.pagamento}` : ""}.
+                </>
+              )}
             </p>
 
             <div className="pag-grid" data-parcelas={parcelas.length}>
               {parcelas.map((p, i) => (
                 <div key={i} className={`pag${i === 0 ? " first" : ""}`}>
-                  <div className="pn">{i + 1}ª parcela</div>
+                  <div className="pn">
+                    {i + 1}ª parcela{p.etapa ? ` · ${p.etapa}` : ""}
+                  </div>
                   <div className="pv">{moeda(p.valor)}</div>
                   {/* Em pt-BR: com três parcelas o percentual é 33,33, e o
                       número cru saía "33.33%", com ponto. */}
-                  <div className="pq">{numero(p.percentual)}% do total</div>
+                  <div className="pq">
+                    {numero(p.percentual)}% {p.etapa ? `do ${p.etapa}` : "do total"}
+                  </div>
                   <div className="pw">{p.quando}</div>
                 </div>
               ))}

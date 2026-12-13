@@ -304,6 +304,8 @@ export type OrcamentoCompleto = {
   materialPercentual: number | null;
   /** Acréscimo, em %, quando o cliente pede nota fiscal. Nulo = não se fala nisso. */
   notaFiscalPercentual: number | null;
+  /** Cada módulo da seção 2 pago com entrada no início dele e saldo no fim. */
+  pagamentoPorModulo: boolean;
   /** O valor da obra ainda não existe: o documento mostra "a definir". */
   totalADefinir: boolean;
 
@@ -540,6 +542,7 @@ export async function carregarOrcamento(
     midiasTexto: o.midias_texto,
     materialPercentual: o.material_percentual,
     notaFiscalPercentual: o.nota_fiscal_percentual,
+    pagamentoPorModulo: o.pagamento_por_modulo ?? false,
     totalADefinir: o.total_a_definir,
 
     situacao: o.situacao,

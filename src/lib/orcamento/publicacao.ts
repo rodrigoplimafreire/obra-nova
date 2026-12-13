@@ -147,6 +147,11 @@ export type DocumentoPublicado = {
   /** Acréscimo com nota fiscal, em %. Congelado: muda o número que o cliente aceita. */
   notaFiscalPercentual: number | null;
   /**
+   * Pagamento por etapa: cada módulo da seção 2 com a entrada no início dele e
+   * o saldo ao terminar. Falso em publicação antiga.
+   */
+  pagamentoPorModulo: boolean;
+  /**
    * O valor da obra ainda não existe. O documento mostra "a definir" no lugar
    * do total, mantém os subtotais do que já tem preço e não oferece aceite.
    */
@@ -222,6 +227,7 @@ type OrcamentoDeOrigem = {
   midiasTexto: string | null;
   materialPercentual: number | null;
   notaFiscalPercentual: number | null;
+  pagamentoPorModulo: boolean;
   totalADefinir: boolean;
   materiais: MaterialPublicado[];
   opcoes: Array<{ id: string; nome: string; descricao: string | null }>;
@@ -330,6 +336,7 @@ export function montarDocumento(
     midiasTexto: orcamento.midiasTexto,
     materialPercentual: orcamento.materialPercentual,
     notaFiscalPercentual: orcamento.notaFiscalPercentual,
+    pagamentoPorModulo: orcamento.pagamentoPorModulo,
     totalADefinir: orcamento.totalADefinir,
     materiais: orcamento.materiais.map((m) => ({
       grupo: m.grupo,
@@ -564,6 +571,7 @@ export function lerDocumento(bruto: unknown): DocumentoPublicado | null {
     midiasTexto: texto(d.midiasTexto),
     materialPercentual: numero(d.materialPercentual),
     notaFiscalPercentual: numero(d.notaFiscalPercentual),
+    pagamentoPorModulo: d.pagamentoPorModulo === true,
     totalADefinir: d.totalADefinir === true,
     materiais,
     opcoes,
