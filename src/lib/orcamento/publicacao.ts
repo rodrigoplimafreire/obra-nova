@@ -1,4 +1,5 @@
 import "server-only";
+import { totalDaLinha } from "./arredondar";
 
 /**
  * O documento que vai ao cliente.
@@ -360,7 +361,7 @@ export function montarDocumento(
     totalGeral:
       (orcamento.valorFechado ?? soma) +
       orcamento.materiais.reduce(
-        (acc, m) => acc + (m.valor ?? 0) * (m.quantidade ?? 1),
+        (acc, m) => acc + totalDaLinha(m.valor, m.quantidade),
         0,
       ),
     valorFechado: orcamento.valorFechado,

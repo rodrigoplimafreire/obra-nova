@@ -1,4 +1,5 @@
 import "server-only";
+import { totalDaLinha } from "./arredondar";
 import { supabaseAdmin, urlDaProposta } from "@/lib/supabase/admin";
 import { orgAtual } from "@/lib/admin/sessao";
 import type { Enums } from "@/lib/database.types";
@@ -561,7 +562,12 @@ export async function carregarOrcamento(
     totalGeral:
       (o.valor_fechado ?? vivos.reduce((acc, i) => acc + (i.total ?? 0), 0)) +
       (materiais ?? []).reduce(
-        (acc, m) => acc + Number(m.valor ?? 0) * Number(m.quantidade ?? 1),
+        (acc, m) =>
+          acc +
+          totalDaLinha(
+            m.valor === null ? null : Number(m.valor),
+            m.quantidade === null ? null : Number(m.quantidade),
+          ),
         0,
       ),
     semPreco: vivos.filter((i) => i.valorUnitario === null).length,

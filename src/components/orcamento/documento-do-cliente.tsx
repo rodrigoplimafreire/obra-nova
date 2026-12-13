@@ -1,3 +1,4 @@
+import { totalDaLinha } from "@/lib/orcamento/arredondar";
 import { moeda, numero } from "@/lib/orcamento/formato";
 import { lerMarca } from "@/lib/orcamento/marcas";
 import { AceiteDoCliente } from "./aceite-do-cliente";
@@ -308,7 +309,7 @@ export function DocumentoDoCliente({
   const valorMaterial =
     materiais.length > 0
       ? materiais.reduce(
-          (acc, m) => acc + (m.valor ?? 0) * (m.quantidade ?? 1),
+          (acc, m) => acc + totalDaLinha(m.valor, m.quantidade),
           0,
         )
       : pctMaterial !== null && pctMaterial > 0
@@ -364,7 +365,7 @@ export function DocumentoDoCliente({
       }
       linhasDeMaterial.push({ tipo: "material", material: m });
       if (m.valor !== null) {
-        soma += m.valor * (m.quantidade ?? 1);
+        soma += totalDaLinha(m.valor, m.quantidade);
         precificados += 1;
       }
     }
@@ -1352,8 +1353,10 @@ export function DocumentoDoCliente({
                               {l.material.valor === null
                                 ? aDefinir
                                 : moeda(
-                                    l.material.valor *
-                                      (l.material.quantidade ?? 1),
+                                    totalDaLinha(
+                                      l.material.valor,
+                                      l.material.quantidade,
+                                    ),
                                   )}
                             </td>
                           </tr>
