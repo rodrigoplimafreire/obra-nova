@@ -224,6 +224,29 @@ function TabelaDeCustos({
   );
 }
 
+/**
+ * Um vídeo com a legenda logo embaixo. Antes, com mais de um vídeo, todas as
+ * legendas saíam juntas depois do último, e ninguém sabia qual era de qual.
+ */
+function BlocoDeVideo({ midia }: { midia: { url: string; legenda: string | null } }) {
+  return (
+    <div>
+      <div className="media-video-wrap">
+        <video
+          controls
+          muted
+          playsInline
+          preload="metadata"
+          aria-label={midia.legenda ?? "Vídeo da situação atual da obra"}
+        >
+          <source src={midia.url} type="video/mp4" />
+        </video>
+      </div>
+      {midia.legenda && <p className="media-cap video-cap">{midia.legenda}</p>}
+    </div>
+  );
+}
+
 export function DocumentoDoCliente({
   documento,
   token,
@@ -387,8 +410,10 @@ export function DocumentoDoCliente({
   // pelo seu percentual. Com 70% de R$ 17.323,25, ou com um total dividido em
   // quatro, as contas separadas somariam um centavo a mais ou a menos que o
   // total, e o cliente conferiria na calculadora.
+  // Com material em tabela própria, as parcelas pagam mão de obra e material,
+  // como o aceite; antes pegavam só a mão de obra.
   const parcelas = montarParcelas(
-    totalDeReferencia,
+    separaMaterial && !materialPendente ? totalComMaterial : totalDeReferencia,
     documento.entradaPercentual,
     documento.parcelas,
   );
@@ -436,6 +461,24 @@ export function DocumentoDoCliente({
 
   const fotos = documento.midias.filter((m) => m.tipo === "foto");
   const videos = documento.midias.filter((m) => m.tipo === "video");
+
+  // Grupos na ordem em que aparecem; mídia sem grupo forma o grupo sem nome.
+  // Cada grupo leva os seus vídeos primeiro e as fotos depois, como o
+  // Reginato pediu para os blocos do condomínio.
+  const gruposDeMidia: Array<{
+    nome: string | null;
+    videos: typeof videos;
+    fotos: typeof fotos;
+  }> = [];
+  for (const m of documento.midias) {
+    const nome = m.grupo ?? null;
+    let g = gruposDeMidia.find((x) => x.nome === nome);
+    if (!g) {
+      g = { nome, videos: [], fotos: [] };
+      gruposDeMidia.push(g);
+    }
+    (m.tipo === "video" ? g.videos : g.fotos).push(m);
+  }
   const projeto = documento.secoes.filter((s) => s.tipo === "projeto");
   const observacoes = documento.secoes.filter((s) => s.tipo === "observacao");
   const etapas = documento.secoes.filter((s) => s.tipo === "etapa");
@@ -740,6 +783,12 @@ export function DocumentoDoCliente({
         .cron-val{font-family:var(--archivo);font-weight:700;font-size:16px;
           letter-spacing:-.01em;color:var(--accent);white-space:nowrap}
 
+        .media-grupo+.media-grupo{margin-top:44px}
+        .media-grupo>h3.cond-sub{margin:0 0 14px}
+        .media-grupo .media-video-wrap+.media-video-wrap{margin-top:18px}
+        .media-grupo .media-grid{margin-top:18px}
+        .video-cap{border:none;padding:10px 2px 0}
+
         .aceite-ok{max-width:640px;margin:34px auto 0;background:var(--ink-2);border:1px solid var(--line);
           border-left:3px solid var(--accent);border-radius:4px;padding:clamp(22px,4vw,34px);text-align:left}
         .ao-selo{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -1029,51 +1078,36 @@ export function DocumentoDoCliente({
                 "Registro do estado atual — a base técnica usada para fechar este orçamento."}
             </p>
 
-            {fotos.length > 0 && (
-              <div
-                className={`media-grid${documento.midiasTitulo ? " media-prancha" : ""}`}
-              >
-                {fotos.map((m, i) => (
-                  <figure className="media-item" key={i}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={m.url}
-                      alt={m.legenda ?? "Foto da situação atual da obra"}
-                      loading="lazy"
-                    />
-                    {m.legenda && (
-                      <figcaption className="media-cap">{m.legenda}</figcaption>
-                    )}
-                  </figure>
+            {/* Com grupo ("Bloco A", "Bloco B"...), cada um sai inteiro: título,
+                vídeo com a legenda logo embaixo, e as fotos. Sem grupo, a
+                grade única de sempre. */}
+            {gruposDeMidia.map((g, gi) => (
+              <div className="media-grupo" key={gi}>
+                {g.nome && <h3 className="cond-sub">{g.nome}</h3>}
+                {g.videos.map((m, i) => (
+                  <BlocoDeVideo midia={m} key={`v${i}`} />
                 ))}
-              </div>
-            )}
-
-            {videos.map((m, i) => (
-              <div className="media-video-wrap" key={i}>
-                <video
-                  controls
-                  muted
-                  playsInline
-                  preload="metadata"
-                  aria-label={m.legenda ?? "Vídeo da situação atual da obra"}
-                >
-                  <source src={m.url} type="video/mp4" />
-                </video>
+                {g.fotos.length > 0 && (
+                  <div
+                    className={`media-grid${documento.midiasTitulo ? " media-prancha" : ""}`}
+                  >
+                    {g.fotos.map((m, i) => (
+                      <figure className="media-item" key={i}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={m.url}
+                          alt={m.legenda ?? "Foto da situação atual da obra"}
+                          loading="lazy"
+                        />
+                        {m.legenda && (
+                          <figcaption className="media-cap">{m.legenda}</figcaption>
+                        )}
+                      </figure>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
-            {videos.map(
-              (m, i) =>
-                m.legenda && (
-                  <p
-                    className="media-cap"
-                    style={{ border: "none", padding: "10px 2px 0" }}
-                    key={i}
-                  >
-                    {m.legenda}
-                  </p>
-                ),
-            )}
           </div>
         </section>
       )}

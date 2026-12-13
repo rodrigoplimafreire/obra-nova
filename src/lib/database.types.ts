@@ -951,6 +951,8 @@ type TabelasDeOrcamento = {
       tipo: OrcMidiaTipo;
       storage_path: string;
       legenda: string | null;
+      /** "Bloco A", "Bloco B"... Nulo = a mídia sai na grade única. */
+      grupo: string | null;
       position: number;
       created_at: string;
     };
@@ -960,12 +962,14 @@ type TabelasDeOrcamento = {
       tipo?: OrcMidiaTipo;
       storage_path: string;
       legenda?: string | null;
+      grupo?: string | null;
       position?: number;
     };
     Update: {
       tipo?: OrcMidiaTipo;
       storage_path?: string;
       legenda?: string | null;
+      grupo?: string | null;
       position?: number;
     };
   };

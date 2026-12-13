@@ -67,6 +67,8 @@ export type MidiaPublicada = {
   tipo: "foto" | "video";
   url: string;
   legenda: string | null;
+  /** "Bloco A", "Bloco B"... Nulo em publicação antiga ou sem grupo. */
+  grupo: string | null;
 };
 
 /**
@@ -320,6 +322,7 @@ export function montarDocumento(
       tipo: m.tipo,
       url: m.url,
       legenda: m.legenda,
+      grupo: m.grupo,
     })),
     preliminar: orcamento.preliminar,
     midiasTitulo: orcamento.midiasTitulo,
@@ -468,6 +471,7 @@ export function lerDocumento(bruto: unknown): DocumentoPublicado | null {
             tipo: m.tipo === "video" ? "video" : "foto",
             url,
             legenda: texto(m.legenda),
+            grupo: texto(m.grupo),
           },
         ];
       })

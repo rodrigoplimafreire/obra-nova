@@ -39,7 +39,12 @@ publicado, conferido no navegador e entregue ao Rodrigo com o resumo.
    - `criar-condominio-degas.ts` — três parcelas iguais e cronograma;
    - `criar-dovale.ts` — preço por macroetapa (resumo da seção 2) e fotos;
    - `criar-margareth-heloneida-calcada.ts` — vários orçamentos num script;
-   - `criar-casa-2284.ts` — com fotos que o Rodrigo anexou.
+   - `criar-casa-2284.ts` — com fotos que o Rodrigo anexou;
+   - `criar-otil-telhado.ts` — duas versões no mesmo script, mão de obra e
+     material em tabelas separadas (`orc_materiais`) e fotos e vídeos por
+     bloco (`orc_midias.grupo`), com legenda embaixo de cada vídeo. Quando os
+     vídeos chegam sem dizer o que mostram, transcrever o áudio (skill
+     `transcrever-audios`): o Reginato costuma dizer onde está.
    O cabeçalho do script explica as premissas e de onde veio cada preço.
 3. **Rodar em teste**, conferir os números, e gravar:
    ```

@@ -217,6 +217,8 @@ export type MidiaDoOrcamento = {
   tipo: "foto" | "video";
   url: string;
   legenda: string | null;
+  /** "Bloco A", "Bloco B"... Nulo = a mídia sai na grade única. */
+  grupo: string | null;
   position: number;
 };
 
@@ -454,7 +456,7 @@ export async function carregarOrcamento(
         .order("semana"),
       sb
         .from("orc_midias")
-        .select("id, tipo, storage_path, legenda, position")
+        .select("id, tipo, storage_path, legenda, grupo, position")
         .eq("orcamento_id", id)
         .order("position"),
       sb
@@ -520,6 +522,7 @@ export async function carregarOrcamento(
       tipo: m.tipo,
       url: urlDaProposta(m.storage_path),
       legenda: m.legenda,
+      grupo: m.grupo,
       position: m.position,
     })),
     opcoes: opcoes ?? [],
