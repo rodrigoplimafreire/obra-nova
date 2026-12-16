@@ -1,7 +1,8 @@
 /**
  * Condomínio Conjunto Residencial Otil — reforma do telhado dos blocos A, B e
- * D. Dois documentos, como pedido: um mantendo o madeiramento existente, outro
- * com retirada e estrutura nova. Mão de obra na tabela de serviços e material
+ * D. Cinco documentos: fibrocimento mantendo o madeiramento existente, e
+ * quatro com troca total (estrutura nova) — fibrocimento, sanduíche, colonial
+ * e ecológica (pedido de 16/12/2026, ver TELHAS). Mão de obra na tabela de serviços e material
  * na tabela de materiais, separados, como o pedido também pede.
  *
  * Medidas do levantamento (área em planta, sem o acréscimo da inclinação):
@@ -98,13 +99,79 @@ const MIDIAS_POR_BLOCO: Record<string, Midia[]> = {
 };
 
 type Linha = { grupo: string; descricao: string; quantidade: number; unidade: string; custo: number; observacao?: string };
+type Madeira = "mantida" | "nova";
+type TipoTelha = "fibrocimento" | "sanduiche" | "colonial" | "ecologica";
 type Proposta = {
   token: string;
   objeto: string;
   apresentacao: string;
-  madeira: "mantida" | "nova";
+  madeira: Madeira;
+  telha: TipoTelha;
   servicos: Linha[];
   materiais: Linha[];
+};
+
+/**
+ * Os tipos de telha. Reginato, 16/12/2026: além do fibrocimento, orçar telha
+ * sanduíche, colonial e ecológica reciclável de alumínio, e avisar que a
+ * garantia só existe com a troca total do material. Por isso as três novas
+ * saem com estrutura nova.
+ *
+ * - sanduíche: SEINFRA C2450 (telha termoacústica trapezoidal), sobre terças
+ *   (C4511);
+ * - colonial: SEINFRA C2429 (cerâmica tipo canal), sobre madeiramento
+ *   completo para telha cerâmica, com ripas, caibros e linhas (C4460);
+ * - ecológica: a tabela não tem. Instalação pela C2451 (telha ondulada leve
+ *   sobre madeira) e a telha a R$ 55,00/m², estimativa da RD: Leroy Merlin,
+ *   TP-S01 de 2,20 × 0,95 m a R$ 99,00 a peça, cerca de 1,80 m² úteis.
+ */
+const TELHAS: Record<
+  TipoTelha,
+  {
+    nome: string;
+    instalacao: Linha;
+    material: Linha[];
+    estrutura: { descricao: string; mo: number; mat: number; codigo: string; materialDescricao: string };
+    norma?: string;
+  }
+> = {
+  fibrocimento: {
+    nome: "telhas de fibrocimento",
+    instalacao: { grupo: "4 · Cobertura", descricao: "Instalação de telhas onduladas de fibrocimento 6 mm, com fixação e vedação", quantidade: AREA, unidade: "m²", custo: 10.55, observacao: ref("C2445") },
+    material: [
+      { grupo: "Cobertura", descricao: "Telha ondulada de fibrocimento sem amianto, 6 mm (2,13 × 1,10 m)", quantidade: AREA, unidade: "m²", custo: 49.52 },
+      { grupo: "Cobertura", descricao: "Parafusos e conjuntos de vedação para a fixação das telhas (SEINFRA C2445)", quantidade: AREA, unidade: "m²", custo: 2.74 },
+    ],
+    estrutura: { descricao: "Execução de estrutura nova de madeira para telha ondulada de fibrocimento, apoiada sobre as paredes e a laje", mo: 43.16, mat: 34.3, codigo: "C4511", materialDescricao: "Madeira e fixações da estrutura nova (SEINFRA C4511)" },
+    norma: "ABNT NBR 7196 — Telhas de fibrocimento sem amianto: execução da cobertura com inclinação, sobreposição, fixação e vedação adequadas.",
+  },
+  sanduiche: {
+    nome: "telhas sanduíche",
+    instalacao: { grupo: "4 · Cobertura", descricao: "Instalação de telhas termoacústicas tipo sanduíche (aço trapezoidal com núcleo isolante), com fixação e vedação", quantidade: AREA, unidade: "m²", custo: 10.55, observacao: ref("C2450") },
+    material: [
+      { grupo: "Cobertura", descricao: "Telha termoacústica tipo sanduíche, aço trapezoidal com núcleo isolante, com parafusos e vedação (SEINFRA C2450)", quantidade: AREA, unidade: "m²", custo: 155.16 },
+    ],
+    estrutura: { descricao: "Execução de estrutura nova de madeira (terças) para a telha sanduíche, apoiada sobre as paredes e a laje", mo: 43.16, mat: 34.3, codigo: "C4511", materialDescricao: "Madeira e fixações da estrutura nova (SEINFRA C4511)" },
+    norma: "ABNT NBR 14514 — Telhas de aço revestido de seção trapezoidal: fixação, sobreposição e vedação da telha sanduíche.",
+  },
+  colonial: {
+    nome: "telhas coloniais",
+    instalacao: { grupo: "4 · Cobertura", descricao: "Assentamento de telhas cerâmicas coloniais (tipo canal)", quantidade: AREA, unidade: "m²", custo: 61.26, observacao: ref("C2429") },
+    material: [
+      { grupo: "Cobertura", descricao: "Telhas cerâmicas coloniais, tipo canal (SEINFRA C2429)", quantidade: AREA, unidade: "m²", custo: 62.1 },
+    ],
+    estrutura: { descricao: "Execução de madeiramento novo para telha cerâmica (ripas, caibros e linhas), apoiado sobre as paredes e a laje", mo: 47.96, mat: 65.16, codigo: "C4460", materialDescricao: "Madeira e fixações do madeiramento novo (SEINFRA C4460)" },
+    norma: "ABNT NBR 15310 — Telhas cerâmicas: requisitos das peças e execução da cobertura com a inclinação e a sobreposição adequadas.",
+  },
+  ecologica: {
+    nome: "telhas ecológicas",
+    instalacao: { grupo: "4 · Cobertura", descricao: "Instalação de telhas ecológicas onduladas, recicladas de alumínio e polietileno, com fixação e vedação", quantidade: AREA, unidade: "m²", custo: 11.99, observacao: ref("C2451") },
+    material: [
+      { grupo: "Cobertura", descricao: "Telha ecológica ondulada reciclada (alumínio e polietileno), 2,20 × 0,95 m", quantidade: AREA, unidade: "m²", custo: 55 },
+      { grupo: "Cobertura", descricao: "Parafusos e conjuntos de vedação para a fixação das telhas (SEINFRA C2445)", quantidade: AREA, unidade: "m²", custo: 2.74 },
+    ],
+    estrutura: { descricao: "Execução de estrutura nova de madeira (terças) para a telha ecológica, apoiada sobre as paredes e a laje, no espaçamento do fabricante", mo: 43.16, mat: 34.3, codigo: "C4511", materialDescricao: "Madeira e fixações da estrutura nova (SEINFRA C4511)" },
+  },
 };
 
 const CAÇAMBA = 420;
@@ -131,10 +198,13 @@ const CAÇAMBA = 420;
  *   28,27 × 0,5 = 14,14; argamassa do reboco 16,23 × 0,5 = 8,12.
  */
 const ANDAIME = 700 * 2;
-const ref = (c: string) => `Referência SEINFRA-CE 028: ${c}.`;
+function ref(c: string) {
+  return `Referência SEINFRA-CE 028: ${c}.`;
+}
 const topo = (c: string, m2: string) => `Referência SEINFRA-CE 028: ${c} (R$ ${m2}/m², numa faixa de 0,50 m por metro de topo).`;
 
-function servicos(madeira: "mantida" | "nova"): Linha[] {
+function servicos(madeira: Madeira, telha: TipoTelha): Linha[] {
+  const t = TELHAS[telha];
   return [
     { grupo: "1 · Mobilização", descricao: "Montagem, movimentação e desmontagem dos andaimes metálicos até 10 m de altura (uma fachada de 70 × 10 m por vez, dois meses)", quantidade: ANDAIME, unidade: "m²·mês", custo: 5.39, observacao: ref("C0083") },
     { grupo: "1 · Mobilização", descricao: "Montagem dos dutos coletores de entulho", quantidade: 1, unidade: "vb", custo: 600 },
@@ -144,9 +214,9 @@ function servicos(madeira: "mantida" | "nova"): Linha[] {
       : []),
     { grupo: "2 · Retirada", descricao: "Limpeza da laje de cobertura, com retirada do entulho de telhas acumulado ao longo dos anos", quantidade: AREA, unidade: "m²", custo: 1.52, observacao: ref("C3447") },
     madeira === "nova"
-      ? { grupo: "3 · Estrutura", descricao: "Execução de estrutura nova de madeira para telha ondulada de fibrocimento, apoiada sobre as paredes e a laje", quantidade: AREA, unidade: "m²", custo: 43.16, observacao: ref("C4511") }
+      ? { grupo: "3 · Estrutura", descricao: t.estrutura.descricao, quantidade: AREA, unidade: "m²", custo: t.estrutura.mo, observacao: ref(t.estrutura.codigo) }
       : { grupo: "3 · Estrutura", descricao: "Revisão e adequação do madeiramento existente para receber a telha de fibrocimento, com troca pontual das peças comprometidas", quantidade: AREA, unidade: "m²", custo: 8, observacao: "Peças muito comprometidas que precisem de troca além do pontual são orçadas à parte." },
-    { grupo: "4 · Cobertura", descricao: "Instalação de telhas onduladas de fibrocimento 6 mm, com fixação e vedação", quantidade: AREA, unidade: "m²", custo: 10.55, observacao: ref("C2445") },
+    t.instalacao,
     { grupo: "5 · Topos e rufos", descricao: "Retirada da argamassa solta dos topos das paredes", quantidade: RUFO, unidade: "m", custo: 5.74, observacao: topo("C1070", "11,47") },
     { grupo: "5 · Topos e rufos", descricao: "Reboco dos topos com argamassa de cimento e areia, traço 1:3, para receber o telhado e o rufo", quantidade: RUFO, unidade: "m", custo: 14.14, observacao: topo("C3408", "28,27") },
     { grupo: "5 · Topos e rufos", descricao: "Instalação dos rufos de chapa galvanizada (zinco) em todas as extremidades do telhado (A 184 m, B 207 m, D 196 m)", quantidade: RUFO, unidade: "m", custo: 23.64, observacao: ref("C2249") },
@@ -154,12 +224,12 @@ function servicos(madeira: "mantida" | "nova"): Linha[] {
   ];
 }
 
-function materiais(madeira: "mantida" | "nova"): Linha[] {
+function materiais(madeira: Madeira, telha: TipoTelha): Linha[] {
+  const t = TELHAS[telha];
   return [
-    { grupo: "Cobertura", descricao: "Telha ondulada de fibrocimento sem amianto, 6 mm (2,13 × 1,10 m)", quantidade: AREA, unidade: "m²", custo: 49.52 },
-    { grupo: "Cobertura", descricao: "Parafusos e conjuntos de vedação para a fixação das telhas (SEINFRA C2445)", quantidade: AREA, unidade: "m²", custo: 2.74 },
+    ...t.material,
     ...(madeira === "nova"
-      ? [{ grupo: "Estrutura", descricao: "Madeira e fixações da estrutura nova (SEINFRA C4511)", quantidade: AREA, unidade: "m²", custo: 34.3 }]
+      ? [{ grupo: "Estrutura", descricao: t.estrutura.materialDescricao, quantidade: AREA, unidade: "m²", custo: t.estrutura.mat }]
       : [{ grupo: "Estrutura", descricao: "Peças de madeira para troca pontual no madeiramento existente", quantidade: 1, unidade: "vb", custo: 3000 }]),
     { grupo: "Topos e rufos", descricao: "Argamassa de cimento e areia do reboco dos topos (SEINFRA C3408)", quantidade: RUFO, unidade: "m", custo: 8.12 },
     { grupo: "Topos e rufos", descricao: "Rufo de chapa galvanizada nº 26, desenvolvimento de 33 cm (SEINFRA C2249)", quantidade: RUFO, unidade: "m", custo: 16.91 },
@@ -169,23 +239,33 @@ function materiais(madeira: "mantida" | "nova"): Linha[] {
   ];
 }
 
+const FECHO = `com correção dos topos e rufos novos de chapa galvanizada em todas as extremidades. ${num(AREA)} m² de telhado e ${RUFO} m de rufo, com andaimes, dutos coletores, caçambas e limpeza da laje de cobertura. Mão de obra e material separados.`;
+
+/** Troca total: telhas e madeiramento novos, com o tipo de telha escolhido. */
+const trocaTotal = (token: string, telha: TipoTelha, rotulo: string, detalhe: string): Proposta => ({
+  token,
+  objeto: `Reforma do telhado dos blocos A, B e D — ${rotulo}, com estrutura nova`,
+  madeira: "nova",
+  telha,
+  apresentacao: `Troca total das telhas coloniais e do madeiramento dos blocos A, B e D por ${detalhe}, ${FECHO}`,
+  servicos: servicos("nova", telha),
+  materiais: materiais("nova", telha),
+});
+
 const PROPOSTAS: Proposta[] = [
   {
     token: "otil-telhado",
     objeto: "Reforma do telhado dos blocos A, B e D — madeiramento mantido",
     madeira: "mantida",
-    apresentacao: `Troca das telhas coloniais dos blocos A, B e D por telhas de fibrocimento, sobre o madeiramento existente revisado, com correção dos topos e rufos novos de chapa galvanizada em todas as extremidades. ${num(AREA)} m² de telhado e ${RUFO} m de rufo, com andaimes, dutos coletores, caçambas e limpeza da laje de cobertura. Mão de obra e material separados.`,
-    servicos: servicos("mantida"),
-    materiais: materiais("mantida"),
+    telha: "fibrocimento",
+    apresentacao: `Troca das telhas coloniais dos blocos A, B e D por telhas de fibrocimento, sobre o madeiramento existente revisado, ${FECHO}`,
+    servicos: servicos("mantida", "fibrocimento"),
+    materiais: materiais("mantida", "fibrocimento"),
   },
-  {
-    token: "otil-telhado-madeira",
-    objeto: "Reforma do telhado dos blocos A, B e D — com estrutura nova",
-    madeira: "nova",
-    apresentacao: `Troca das telhas coloniais e do madeiramento dos blocos A, B e D por estrutura nova de madeira tratada e telhas de fibrocimento, com correção dos topos e rufos novos de chapa galvanizada em todas as extremidades. ${num(AREA)} m² de telhado e ${RUFO} m de rufo, com andaimes, dutos coletores, caçambas e limpeza da laje de cobertura. Mão de obra e material separados.`,
-    servicos: servicos("nova"),
-    materiais: materiais("nova"),
-  },
+  trocaTotal("otil-telhado-madeira", "fibrocimento", "telha de fibrocimento", "estrutura nova de madeira tratada e telhas de fibrocimento"),
+  trocaTotal("otil-telhado-sanduiche", "sanduiche", "telha sanduíche", "estrutura nova de madeira tratada e telhas sanduíche termoacústicas"),
+  trocaTotal("otil-telhado-colonial", "colonial", "telha colonial", "madeiramento novo e telhas cerâmicas coloniais novas"),
+  trocaTotal("otil-telhado-ecologica", "ecologica", "telha ecológica", "estrutura nova de madeira tratada e telhas ecológicas recicladas de alumínio e polietileno"),
 ];
 
 type Secao = { tipo: "projeto" | "observacao" | "etapa"; titulo: string; texto: string };
@@ -201,19 +281,42 @@ function secoes(p: Proposta): Secao[] {
       tipo: "projeto",
       titulo: p.madeira === "nova" ? "Estrutura · Madeiramento novo" : "Estrutura · Madeiramento revisado",
       texto:
-        p.madeira === "nova"
-          ? "Uma estrutura nova de madeira tratada, com terças no espaçamento da telha de fibrocimento, substitui o madeiramento antigo."
-          : "O madeiramento existente é revisado e adequado para a telha de fibrocimento, com troca pontual das peças comprometidas.",
+        p.madeira === "mantida"
+          ? "O madeiramento existente é revisado e adequado para a telha de fibrocimento, com troca pontual das peças comprometidas."
+          : p.telha === "colonial"
+            ? "Um madeiramento novo de madeira tratada, com ripas, caibros e linhas no espaçamento da telha colonial, substitui o madeiramento antigo."
+            : `Uma estrutura nova de madeira tratada, com terças no espaçamento indicado pelo fabricante das ${TELHAS[p.telha].nome}, substitui o madeiramento antigo.`,
     },
     {
       tipo: "projeto",
-      titulo: "Cobertura · Telha de fibrocimento",
-      texto: `Os ${num(AREA)} m² recebem telha de fibrocimento sem amianto, com fixação e vedação.`,
+      titulo: {
+        fibrocimento: "Cobertura · Telha de fibrocimento",
+        sanduiche: "Cobertura · Telha sanduíche",
+        colonial: "Cobertura · Telha colonial",
+        ecologica: "Cobertura · Telha ecológica",
+      }[p.telha],
+      texto: {
+        fibrocimento: `Os ${num(AREA)} m² recebem telha de fibrocimento sem amianto, com fixação e vedação.`,
+        sanduiche: `Os ${num(AREA)} m² recebem telha sanduíche termoacústica: duas faces de aço com um núcleo isolante no meio, que reduz o calor e o barulho da chuva nos apartamentos de cima.`,
+        colonial: `Os ${num(AREA)} m² recebem telhas cerâmicas coloniais novas, do mesmo tipo do telhado atual, assentadas sobre o madeiramento novo.`,
+        ecologica: `Os ${num(AREA)} m² recebem telha ecológica ondulada, feita de embalagens recicladas (alumínio e polietileno): leve, resistente à umidade e com a face de alumínio refletindo parte do calor.`,
+      }[p.telha],
     },
     {
       tipo: "projeto",
       titulo: "Arremates · Topos corrigidos e rufos novos",
-      texto: `Os topos das paredes são corrigidos com argamassa de reboco para assentar o telhado e o rufo, e ${RUFO} m de rufo de chapa galvanizada (zinco) fecham todas as extremidades dos três blocos. É no encontro do telhado com a parede que a água entra. O rufo é metálico, e não de argamassa, porque a telha de fibrocimento se movimenta com o calor e o rufo de argamassa se desplaca.`,
+      texto: `Os topos das paredes são corrigidos com argamassa de reboco para assentar o telhado e o rufo, e ${RUFO} m de rufo de chapa galvanizada (zinco) fecham todas as extremidades dos três blocos. É no encontro do telhado com a parede que a água entra. O rufo é metálico, e não de argamassa, porque a cobertura se movimenta com o calor e o rufo de argamassa se desplaca.`,
+    },
+    {
+      tipo: "observacao",
+      titulo: "Garantia",
+      // Reginato, 16/12/2026: "a garantia só com troca total do material.
+      // Telhado com muita patologia, por esse motivo não tem como dar
+      // garantia usando a mesma estrutura."
+      texto:
+        p.madeira === "mantida"
+          ? "O telhado atual tem muitas patologias, e por isso não há como dar garantia reaproveitando a estrutura existente: a garantia do telhado só é dada com a troca total do material. Esta proposta mantém o madeiramento e, por isso, não inclui garantia sobre o telhado."
+          : "A garantia do telhado só é dada com a troca total do material, como nesta proposta: telhas, estrutura e rufos novos. O telhado atual tem muitas patologias, e por isso não há como dar garantia reaproveitando a estrutura existente.",
     },
     {
       tipo: "observacao",
@@ -244,8 +347,14 @@ function secoes(p: Proposta): Secao[] {
 function normas(p: Proposta): string[] {
   return [
     "ABNT NBR 16280 / NBR 5674 — Reforma e manutenção de edificações: plano de reforma comunicado ao condomínio, isolamento das áreas de trabalho e destinação regular do entulho.",
-    "ABNT NBR 7196 — Telhas de fibrocimento sem amianto: execução da cobertura com inclinação, sobreposição, fixação e vedação adequadas.",
-    ...(p.madeira === "nova" ? ["ABNT NBR 7190 — Estruturas de madeira: terças dimensionadas para o vão e a carga da cobertura, com madeira tratada."] : []),
+    ...(TELHAS[p.telha].norma ? [TELHAS[p.telha].norma!] : []),
+    ...(p.madeira === "nova"
+      ? [
+          p.telha === "colonial"
+            ? "ABNT NBR 7190 — Estruturas de madeira: madeiramento dimensionado para o peso da telha cerâmica, com madeira tratada."
+            : "ABNT NBR 7190 — Estruturas de madeira: terças dimensionadas para o vão e a carga da cobertura, com madeira tratada.",
+        ]
+      : []),
     "ABNT NBR 10844 — Instalações prediais de águas pluviais: rufos de chapa galvanizada arrematando todas as extremidades do telhado.",
     "NR-35 — Trabalho em altura: andaimes, ancoragem e equipe treinada.",
   ];
