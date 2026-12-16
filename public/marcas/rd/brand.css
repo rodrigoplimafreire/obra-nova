@@ -119,7 +119,9 @@ h3{font-family:var(--archivo);font-weight:700;font-size:19px;letter-spacing:-.02
 .media-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--fog-2);
   padding:10px 14px;border-top:1px solid var(--line-soft)}
 .media-video-wrap{margin-top:14px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--ink-2)}
-.media-video-wrap video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+/* Vídeo do WhatsApp costuma vir em pé: a caixa segue a proporção do próprio
+   vídeo, com teto de altura, e nada é cortado (antes, 16:9 com cover). */
+.media-video-wrap video{width:100%;height:auto;max-height:min(78vh,680px);object-fit:contain;display:block;background:#000}
 
 /* ---------- ABAS DE OPÇÃO (comparar materiais/pacotes) ---------- */
 .opt-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
