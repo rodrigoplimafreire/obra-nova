@@ -1035,7 +1035,7 @@ export function DocumentoDoCliente({
                     <span className="v">
                       {documento.itens.length}
                       {materiais.length > 0 &&
-                        ` serviços · ${materiais.length} insumos`}
+                        ` ${documento.itens.length === 1 ? "serviço" : "serviços"} · ${materiais.length} ${materiais.length === 1 ? "insumo" : "insumos"}`}
                     </span>
                   </div>
                 )}
